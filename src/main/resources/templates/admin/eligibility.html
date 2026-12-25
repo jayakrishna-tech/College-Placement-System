@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar(${pageTitle})}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-0" th:text="${pageTitle}">Eligibility Results</h2>
+                    <small class="text-muted">
+                        Showing <span th:text="${resultPage.numberOfElements}">0</span> of
+                        <span th:text="${resultPage.totalElements}">0</span> evaluation records
+                    </small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <form th:action="@{/admin/eligibility/recalculate}" method="post" class="d-flex gap-2"
+                          data-loading="Recalculating eligibility against current company criteria...">
+                        <input type="hidden" name="companyId" th:value="${companyId}" th:if="${companyId != null}"/>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-arrow-repeat me-1"></i>
+                            <span th:text="${companyId != null} ? 'Recalculate Selected Company' : 'Recalculate All'">Recalculate</span>
+                        </button>
+                    </form>
+                    <a th:href="@{/reports/excel/eligible(companyId=${companyId},departmentId=${departmentId},batchYear=${batchYear})}"
+                       th:if="${activePage == 'eligible'}" class="btn btn-success btn-sm">
+                        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+                    </a>
+                    <a th:href="@{/reports/excel/not-eligible(companyId=${companyId},departmentId=${departmentId},batchYear=${batchYear})}"
+                       th:if="${activePage == 'not-eligible'}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="panel-card p-3 mb-3">
+                <form th:action="@{${baseUrl}}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Search</label>
+                        <input type="text" name="keyword" class="form-control form-control-sm"
+                               th:value="${keyword}" placeholder="Student name, reg no, company...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Company</label>
+                        <select name="companyId" class="form-select form-select-sm">
+                            <option value="">All Companies</option>
+                            <option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName}"
+                                    th:selected="${companyId != null and companyId == c.companyId}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Department</label>
+                        <select name="departmentId" class="form-select form-select-sm">
+                            <option value="">All Depts</option>
+                            <option th:each="d : ${departments}" th:value="${d.departmentId}" th:text="${d.departmentCode}"
+                                    th:selected="${departmentId != null and departmentId == d.departmentId}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold mb-1">Batch</label>
+                        <select name="batchYear" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="yr : ${batchYears}" th:value="${yr}" th:text="${yr}"
+                                    th:selected="${batchYear != null and batchYear == yr}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2" th:unless="${lockedStatus}">
+                        <label class="form-label small fw-semibold mb-1">Status</label>
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            <option value="ELIGIBLE" th:selected="${status == 'ELIGIBLE'}">Eligible</option>
+                            <option value="NOT_ELIGIBLE" th:selected="${status == 'NOT_ELIGIBLE'}">Not Eligible</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+                        <a th:href="@{${baseUrl}}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Table -->
+            <div class="panel-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                        <tr>
+                            <th>Reg No</th>
+                            <th>Student Name</th>
+                            <th>Dept</th>
+                            <th>10th / 12th / CGPA / Bklg</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                            <th>Rejection Reason</th>
+                            <th>Checked</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${resultPage.content}">
+                            <td class="fw-semibold" th:text="${r.registerNumber}">COL20270001</td>
+                            <td>
+                                <a th:href="@{/admin/students/{id}(id=${r.studentId})}" class="text-decoration-none fw-semibold"
+                                   th:text="${r.studentName}">Name</a>
+                            </td>
+                            <td><span class="badge-dept" th:text="${r.departmentCode}">CSE</span></td>
+                            <td class="small text-muted"
+                                th:text="${r.tenthPercentage} + '% / ' + ${r.twelfthPercentage} + '% / ' + ${r.cgpa} + ' / ' + ${r.activeBacklogs}">85 / 82 / 8.5 / 0</td>
+                            <td th:text="${r.companyName}">TCS</td>
+                            <td>
+                                <span th:if="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-eligible">ELIGIBLE</span>
+                                <span th:unless="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-not-eligible">NOT ELIGIBLE</span>
+                            </td>
+                            <td class="small" th:classappend="${r.eligibilityStatus.name() == 'NOT_ELIGIBLE'} ? 'text-danger' : 'text-muted'"
+                                th:text="${r.eligibilityStatus.name() == 'ELIGIBLE'} ? '-' : ${r.rejectionReason}">-</td>
+                            <td class="small text-muted text-nowrap" th:text="${#temporals.format(r.checkedAt, 'dd MMM HH:mm')}">Date</td>
+                        </tr>
+                        <tr th:if="${resultPage.empty}">
+                            <td colspan="8" class="text-center text-muted py-5">No eligibility records match the current filters.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" th:if="${resultPage.totalPages > 1}">
+                    <small class="text-muted">
+                        Page <strong th:text="${resultPage.number + 1}">1</strong> of
+                        <strong th:text="${resultPage.totalPages}">1</strong>
+                    </small>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${resultPage.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{${baseUrl}(page=${resultPage.number - 1},size=${size},companyId=${companyId},departmentId=${departmentId},batchYear=${batchYear},status=${status},keyword=${keyword})}">Prev</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="p : ${#numbers.sequence(T(java.lang.Math).max(0, resultPage.number - 2), T(java.lang.Math).min(resultPage.totalPages - 1, resultPage.number + 2))}"
+                                th:classappend="${p == resultPage.number} ? 'active'">
+                                <a class="page-link" th:text="${p + 1}"
+                                   th:href="@{${baseUrl}(page=${p},size=${size},companyId=${companyId},departmentId=${departmentId},batchYear=${batchYear},status=${status},keyword=${keyword})}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${resultPage.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{${baseUrl}(page=${resultPage.number + 1},size=${size},companyId=${companyId},departmentId=${departmentId},batchYear=${batchYear},status=${status},keyword=${keyword})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

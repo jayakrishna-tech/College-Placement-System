@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Details')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Student Academic Profile')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <a th:href="@{/admin/students}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Students
+                </a>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/admin/students/{id}/edit(id=${student.studentId})}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil me-1"></i> Edit Student
+                    </a>
+                </div>
+            </div>
+
+            <div class="panel-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <span class="badge-dept mb-2 d-inline-block" th:text="${student.departmentCode + ' - ' + student.departmentName}">CSE</span>
+                        <h2 class="h4 fw-bold mb-1" th:text="${student.studentName}">Name</h2>
+                        <div class="text-muted small">
+                            Register No: <strong th:text="${student.registerNumber}">COL20270001</strong>
+                            &nbsp;|&nbsp; Batch: <strong th:text="${student.batchYear}">2027</strong>
+                            &nbsp;|&nbsp; Email: <span th:text="${student.email ?: 'N/A'}">email</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">10th Percentage</div>
+                            <div class="h4 fw-bold mb-0 text-primary" th:text="${student.tenthPercentage} + '%'">85%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">12th Percentage</div>
+                            <div class="h4 fw-bold mb-0 text-primary" th:text="${student.twelfthPercentage} + '%'">82%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">CGPA</div>
+                            <div class="h4 fw-bold mb-0 text-primary" th:text="${student.cgpa}">8.50</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">Active Backlogs</div>
+                            <div class="h4 fw-bold mb-0"
+                                 th:classappend="${student.activeBacklogs == 0} ? 'text-success' : 'text-danger'"
+                                 th:text="${student.activeBacklogs}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card overflow-hidden">
+                <div class="p-3 border-bottom">
+                    <h3 class="h6 fw-bold mb-0">Company-wise Eligibility Status</h3>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>Criteria (10th / 12th / CGPA / Bklg)</th>
+                            <th>Status</th>
+                            <th>Rejection Reason</th>
+                            <th>Checked Date</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${results}">
+                            <td class="fw-semibold" th:text="${r.companyName}">TCS</td>
+                            <td th:text="${r.jobRole}">GET</td>
+                            <td class="small text-muted"
+                                th:text="${r.minTenth} + '% / ' + ${r.minTwelfth} + '% / ' + ${r.minCgpa} + ' / max ' + ${r.maxActiveBacklogs}">60 / 60 / 6.0 / 0</td>
+                            <td>
+                                <span th:if="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-eligible">ELIGIBLE</span>
+                                <span th:unless="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-not-eligible">NOT ELIGIBLE</span>
+                            </td>
+                            <td class="small" th:classappend="${r.eligibilityStatus.name() == 'NOT_ELIGIBLE'} ? 'text-danger' : 'text-muted'"
+                                th:text="${r.eligibilityStatus.name() == 'ELIGIBLE'} ? 'All criteria met' : ${r.rejectionReason}">-</td>
+                            <td class="small text-muted" th:text="${#temporals.format(r.checkedAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(results)}">
+                            <td colspan="6" class="text-center text-muted py-4">No eligibility results available yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

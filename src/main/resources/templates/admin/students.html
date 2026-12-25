@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Student Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-0">Students Directory</h2>
+                    <small class="text-muted">
+                        Showing <span th:text="${studentPage.numberOfElements}">0</span> of
+                        <span th:text="${studentPage.totalElements}">0</span> student records
+                    </small>
+                </div>
+                <a th:href="@{/admin/students/new}" class="btn btn-primary">
+                    <i class="bi bi-person-plus-fill me-1"></i> Add Student
+                </a>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="panel-card p-3 mb-3">
+                <form th:action="@{/admin/students}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Search</label>
+                        <input type="text" name="keyword" class="form-control form-control-sm"
+                               th:value="${keyword}" placeholder="Name, register number, or email...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Department</label>
+                        <select name="departmentId" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d.departmentId}"
+                                    th:text="${d.departmentCode + ' - ' + d.departmentName}"
+                                    th:selected="${departmentId != null and departmentId == d.departmentId}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Batch Year</label>
+                        <select name="batchYear" class="form-select form-select-sm">
+                            <option value="">All Batches</option>
+                            <option th:each="yr : ${batchYears}" th:value="${yr}" th:text="${yr}"
+                                    th:selected="${batchYear != null and batchYear == yr}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label small fw-semibold mb-1">Rows</label>
+                        <select name="size" class="form-select form-select-sm">
+                            <option value="10" th:selected="${size == 10}">10</option>
+                            <option value="20" th:selected="${size == 20}">20</option>
+                            <option value="50" th:selected="${size == 50}">50</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
+                            <i class="bi bi-search me-1"></i> Filter
+                        </button>
+                        <a th:href="@{/admin/students}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Data Table -->
+            <div class="panel-card overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                        <tr>
+                            <th>
+                                <a class="text-decoration-none text-reset"
+                                   th:href="@{/admin/students(keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},size=${size},sortBy='registerNumber',sortDir=${sortBy == 'registerNumber' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                                    Reg No <i class="bi bi-arrow-down-up small"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a class="text-decoration-none text-reset"
+                                   th:href="@{/admin/students(keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},size=${size},sortBy='studentName',sortDir=${sortBy == 'studentName' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                                    Student Name <i class="bi bi-arrow-down-up small"></i>
+                                </a>
+                            </th>
+                            <th>Dept</th>
+                            <th>Batch</th>
+                            <th>10th %</th>
+                            <th>12th %</th>
+                            <th>
+                                <a class="text-decoration-none text-reset"
+                                   th:href="@{/admin/students(keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},size=${size},sortBy='cgpa',sortDir=${sortBy == 'cgpa' and sortDir == 'asc' ? 'desc' : 'asc'})}">
+                                    CGPA <i class="bi bi-arrow-down-up small"></i>
+                                </a>
+                            </th>
+                            <th>Backlogs</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${studentPage.content}">
+                            <td class="fw-semibold" th:text="${s.registerNumber}">COL20270001</td>
+                            <td>
+                                <a th:href="@{/admin/students/{id}(id=${s.studentId})}" class="fw-semibold text-decoration-none"
+                                   th:text="${s.studentName}">Name</a>
+                                <div class="small text-muted" th:text="${s.email}">email</div>
+                            </td>
+                            <td><span class="badge-dept" th:text="${s.departmentCode}">CSE</span></td>
+                            <td th:text="${s.batchYear}">2027</td>
+                            <td th:text="${s.tenthPercentage} + '%'">80%</td>
+                            <td th:text="${s.twelfthPercentage} + '%'">82%</td>
+                            <td class="fw-semibold" th:text="${s.cgpa}">8.50</td>
+                            <td>
+                                <span th:if="${s.activeBacklogs == 0}" class="badge bg-success-subtle text-success">0</span>
+                                <span th:if="${s.activeBacklogs > 0}" class="badge bg-danger-subtle text-danger" th:text="${s.activeBacklogs}">1</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a th:href="@{/admin/students/{id}(id=${s.studentId})}" class="btn btn-sm btn-outline-secondary" title="View Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a th:href="@{/admin/students/{id}/edit(id=${s.studentId})}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                                        th:attr="data-confirm-action=@{/admin/students/{id}/delete(id=${s.studentId})},
+                                                 data-confirm-title='Delete Student Record',
+                                                 data-confirm-message='Are you sure you want to delete ' + ${s.studentName} + ' (' + ${s.registerNumber} + ')? This will also remove their eligibility results.',
+                                                 data-confirm-btn='Delete'">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${studentPage.empty}">
+                            <td colspan="9" class="text-center text-muted py-5">
+                                <i class="bi bi-search fs-3 d-block mb-2"></i>
+                                No students matched your search criteria.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" th:if="${studentPage.totalPages > 1}">
+                    <small class="text-muted">
+                        Page <strong th:text="${studentPage.number + 1}">1</strong> of
+                        <strong th:text="${studentPage.totalPages}">1</strong>
+                    </small>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item" th:classappend="${studentPage.first} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/students(page=${studentPage.number - 1},size=${size},keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},sortBy=${sortBy},sortDir=${sortDir})}">Prev</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="p : ${#numbers.sequence(T(java.lang.Math).max(0, studentPage.number - 2), T(java.lang.Math).min(studentPage.totalPages - 1, studentPage.number + 2))}"
+                                th:classappend="${p == studentPage.number} ? 'active'">
+                                <a class="page-link" th:text="${p + 1}"
+                                   th:href="@{/admin/students(page=${p},size=${size},keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},sortBy=${sortBy},sortDir=${sortDir})}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${studentPage.last} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/students(page=${studentPage.number + 1},size=${size},keyword=${keyword},departmentId=${departmentId},batchYear=${batchYear},sortBy=${sortBy},sortDir=${sortDir})}">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

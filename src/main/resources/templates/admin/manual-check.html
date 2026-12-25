@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar(${pageTitle})}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="panel-card p-4" style="max-width: 900px;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="h4 fw-bold mb-0" th:text="${pageTitle}">Manual Eligibility Check</h2>
+                        <p class="text-muted small mb-0">
+                            Enter academic details and select a company to instantly check eligibility
+                            against that company's criteria. No record is saved.
+                        </p>
+                    </div>
+                    <a th:href="@{/admin/eligibility}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Eligibility
+                    </a>
+                </div>
+
+                <!-- Input Form -->
+                <form th:action="@{/admin/eligibility/manual-check}" th:object="${checkForm}" method="post"
+                      class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Student Name</label>
+                        <input type="text" class="form-control" th:field="*{studentName}"
+                               placeholder="e.g. John Doe">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Department *</label>
+                        <select class="form-select" th:field="*{departmentId}"
+                                th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                            <option value="">Select department...</option>
+                            <option th:each="d : ${departments}" th:value="${d.departmentId}"
+                                    th:text="${d.departmentCode + ' - ' + d.departmentName}"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Batch Year</label>
+                        <input type="number" class="form-control" th:field="*{batchYear}"
+                               placeholder="2027">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Company *</label>
+                        <select class="form-select" th:field="*{companyId}"
+                                th:classappend="${#fields.hasErrors('companyId')} ? 'is-invalid'">
+                            <option value="">Select company...</option>
+                            <option th:each="c : ${companies}" th:value="${c.companyId}"
+                                    th:text="${c.companyName} + ' (' + c.jobRole + ')'"></option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{companyId}"></div>
+                    </div>
+
+                    <div class="col-12"><hr class="my-1"><h3 class="h6 fw-bold text-primary mb-0">Academic Details</h3></div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">10th Percentage *</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{tenthPercentage}"
+                               th:classappend="${#fields.hasErrors('tenthPercentage')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{tenthPercentage}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">12th Percentage *</label>
+                        <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{twelfthPercentage}"
+                               th:classappend="${#fields.hasErrors('twelfthPercentage')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{twelfthPercentage}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">CGPA (0-10) *</label>
+                        <input type="number" step="0.01" min="0" max="10" class="form-control" th:field="*{cgpa}"
+                               th:classappend="${#fields.hasErrors('cgpa')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{cgpa}"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Active Backlogs *</label>
+                        <input type="number" min="0" max="50" class="form-control" th:field="*{activeBacklogs}"
+                               th:classappend="${#fields.hasErrors('activeBacklogs')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{activeBacklogs}"></div>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search me-1"></i> Check Eligibility
+                        </button>
+                        <a th:href="@{/admin/eligibility/manual-check}" class="btn btn-outline-secondary">Reset</a>
+                    </div>
+                </form>
+
+                <!-- Result -->
+                <div th:if="${checked != null and checked}" class="mt-5">
+                    <div class="d-flex align-items-center mb-3">
+                        <span th:if="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'}"
+                              class="badge bg-success fs-6 px-3 py-2 me-2">ELIGIBLE</span>
+                        <span th:unless="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'}"
+                              class="badge bg-danger fs-6 px-3 py-2 me-2">NOT ELIGIBLE</span>
+                        <span class="badge bg-secondary fs-6 px-3 py-2">
+                            <i class="bi bi-briefcase me-1"></i> <span th:text="${checkResult.companyName}">Company</span>
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="stat-label">10th Percentage</div>
+                                <div class="h5 fw-bold mb-0" th:text="${checkForm.tenthPercentage} + '%'">85%</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="stat-label">12th Percentage</div>
+                                <div class="h5 fw-bold mb-0" th:text="${checkForm.twelfthPercentage} + '%'">82%</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="stat-label">CGPA</div>
+                                <div class="h5 fw-bold mb-0" th:text="${checkForm.cgpa}">8.50</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 rounded-3 bg-light border">
+                                <div class="stat-label">Active Backlogs</div>
+                                <div class="h5 fw-bold mb-0" th:text="${checkForm.activeBacklogs}">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert mt-4" th:classappend="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'} ? 'alert-success' : 'alert-danger'">
+                        <i class="bi" th:classappend="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'} ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                        <strong>
+                            <span th:text="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'} ? 'Eligible!' : 'Not Eligible.'"></span>
+                        </strong>
+                        <span th:if="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'}">
+                            You meet all the requirements for this company.
+                        </span>
+                        <span th:unless="${checkResult.eligibilityStatus.name() == 'ELIGIBLE'}"
+                              th:text="${checkResult.rejectionReason}">Reason</span>
+                    </div>
+
+                    <div class="card border-light mt-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0 fw-semibold">Company Criteria</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <div class="small text-muted">Min 10th %</div>
+                                    <div class="fw-bold" th:text="${checkResult.minTenth} + '%'">60%</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-muted">Min 12th %</div>
+                                    <div class="fw-bold" th:text="${checkResult.minTwelfth} + '%'">60%</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-muted">Min CGPA</div>
+                                    <div class="fw-bold" th:text="${checkResult.minCgpa}">6.0</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="small text-muted">Max Active Backlogs</div>
+                                    <div class="fw-bold" th:text="${checkResult.maxActiveBacklogs}">0</div>
+                                </div>
+                            </div>
+                            <div class="mt-2" th:if="${checkResult.jobRole}">
+                                <span class="badge bg-info-subtle text-info" th:text="${checkResult.jobRole}">Job Role</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

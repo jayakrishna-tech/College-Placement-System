@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | College Placement Portal'">College Placement Portal</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+
+<body>
+<div th:fragment="sidebar(activePage)" id="appSidebar" class="app-sidebar">
+    <a th:href="@{/}" class="sidebar-brand">
+        <span class="brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+        <div>
+            <div class="fw-bold lh-sm" style="font-size: 0.98rem;">PlacementPro</div>
+            <small class="text-white-50" style="font-size: 0.72rem;">Eligibility System</small>
+        </div>
+    </a>
+
+    <nav class="sidebar-nav">
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="nav-section-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="sidebar-link" th:classappend="${activePage == 'dashboard'} ? 'active'">
+                <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+            </a>
+
+            <div class="nav-section-label">Management</div>
+            <a th:href="@{/admin/students}" class="sidebar-link" th:classappend="${activePage == 'students'} ? 'active'">
+                <i class="bi bi-people-fill"></i><span>Students</span>
+            </a>
+            <a th:href="@{/admin/students/bulk-upload}" class="sidebar-link" th:classappend="${activePage == 'bulk-upload'} ? 'active'">
+                <i class="bi bi-upload"></i><span>Bulk Upload</span>
+            </a>
+            <a th:href="@{/admin/companies}" class="sidebar-link" th:classappend="${activePage == 'companies'} ? 'active'">
+                <i class="bi bi-building-fill"></i><span>Companies</span>
+            </a>
+
+            <div class="nav-section-label">Eligibility Engine</div>
+            <a th:href="@{/admin/eligibility}" class="sidebar-link" th:classappend="${activePage == 'eligibility'} ? 'active'">
+                <i class="bi bi-check2-square"></i><span>Eligibility Checker</span>
+            </a>
+            <a th:href="@{/admin/eligibility/eligible}" class="sidebar-link" th:classappend="${activePage == 'eligible'} ? 'active'">
+                <i class="bi bi-check-circle-fill text-success"></i><span>Eligible Students</span>
+            </a>
+            <a th:href="@{/admin/eligibility/not-eligible}" class="sidebar-link" th:classappend="${activePage == 'not-eligible'} ? 'active'">
+                <i class="bi bi-x-circle-fill text-danger"></i><span>Not Eligible Students</span>
+            </a>
+            <a th:href="@{/admin/eligibility/by-company}" class="sidebar-link" th:classappend="${activePage == 'by-company'} ? 'active'">
+                <i class="bi bi-briefcase-fill"></i><span>Company-wise Results</span>
+            </a>
+            <a th:href="@{/admin/eligibility/by-department}" class="sidebar-link" th:classappend="${activePage == 'by-department'} ? 'active'">
+                <i class="bi bi-diagram-3-fill"></i><span>Department-wise Results</span>
+            </a>
+            <a th:href="@{/admin/eligibility/manual-check}" class="sidebar-link" th:classappend="${activePage == 'manual-check'} ? 'active'">
+                <i class="bi bi-pencil-square"></i><span>Manual Eligibility Check</span>
+            </a>
+
+            <div class="nav-section-label">Analytics</div>
+            <a th:href="@{/reports}" class="sidebar-link" th:classappend="${activePage == 'reports'} ? 'active'">
+                <i class="bi bi-file-earmark-bar-graph-fill"></i><span>Reports &amp; Exports</span>
+            </a>
+        </div>
+
+        <div sec:authorize="hasRole('STUDENT')">
+            <div class="nav-section-label">Student Portal</div>
+            <a th:href="@{/student/dashboard}" class="sidebar-link" th:classappend="${activePage == 'student-dashboard'} ? 'active'">
+                <i class="bi bi-speedometer2"></i><span>My Placement Status</span>
+            </a>
+            <a th:href="@{/student/profile}" class="sidebar-link" th:classappend="${activePage == 'profile'} ? 'active'">
+                <i class="bi bi-pencil-square"></i><span>Edit Academic Profile</span>
+            </a>
+            <a th:href="@{/student/dashboard(filter='eligible')}" class="sidebar-link">
+                <i class="bi bi-check-circle-fill text-success"></i><span>Eligible Companies</span>
+            </a>
+            <a th:href="@{/student/dashboard(filter='not-eligible')}" class="sidebar-link">
+                <i class="bi bi-exclamation-circle-fill text-warning"></i><span>Ineligible Reasons</span>
+            </a>
+        </div>
+
+        <div class="nav-section-label">Account</div>
+        <a th:href="@{/profile}" class="sidebar-link" th:classappend="${activePage == 'profile'} ? 'active'">
+            <i class="bi bi-person-gear"></i><span>Profile &amp; Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="text-truncate me-2">
+                <div class="small fw-semibold text-white text-truncate" sec:authentication="name">user</div>
+                <div class="text-white-50" style="font-size: 0.7rem;" sec:authorize="hasRole('ADMIN')">Administrator</div>
+                <div class="text-white-50" style="font-size: 0.7rem;" sec:authorize="hasRole('STUDENT')">Student Account</div>
+            </div>
+        </div>
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="btn btn-sm btn-outline-light w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Sign Out
+            </button>
+        </form>
+    </div>
+</div>
+
+<header th:fragment="topbar(pageTitle)" class="app-topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button id="sidebarToggle" type="button" class="btn btn-outline-secondary btn-sm d-lg-none" aria-label="Toggle Menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+            <h1 class="h5 mb-0 fw-bold" th:text="${pageTitle}">Dashboard</h1>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+            <i class="bi bi-shield-check"></i>
+            <span sec:authorize="hasRole('ADMIN')">ADMIN</span>
+            <span sec:authorize="hasRole('STUDENT')">STUDENT</span>
+        </span>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert" data-auto-dismiss="true">
+        <i class="bi bi-check-circle-fill fs-5"></i>
+        <span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+        <span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
+<div th:fragment="modals">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="confirmActionTitle">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-secondary" id="confirmActionMessage">
+                    Are you sure you want to proceed?
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <form id="confirmActionForm" method="post" action="">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" id="confirmActionSubmitBtn" class="btn btn-danger">Confirm</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="bg-white rounded-4 p-4 text-center shadow-lg" style="min-width: 260px;">
+            <div class="spinner-border text-primary mb-3" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
+            <div class="fw-semibold" id="loadingOverlayText">Processing, please wait...</div>
+            <small class="text-muted">Updating eligibility records</small>
+        </div>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/chart.js/dist/chart.umd.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+</body>
+</html>

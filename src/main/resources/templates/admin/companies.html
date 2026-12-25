@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Company Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Company Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h2 class="h4 fw-bold mb-0">Recruiting Companies &amp; Criteria</h2>
+                    <small class="text-muted">All eligibility rules are database-driven and dynamically configurable.</small>
+                </div>
+                <a th:href="@{/admin/companies/new}" class="btn btn-primary">
+                    <i class="bi bi-building-add me-1"></i> Add Company
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-6" th:each="c : ${companies}">
+                    <div class="panel-card p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h3 class="h5 fw-bold mb-0" th:text="${c.companyName}">TCS</h3>
+                                <div class="text-muted small" th:text="${c.jobRole}">Graduate Engineer Trainee</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <form th:action="@{/admin/companies/{id}/recalculate(id=${c.companyId})}" method="post"
+                                      th:attr="data-loading='Recalculating eligibility for ' + ${c.companyName} + '...'">
+                                    <button type="submit" class="btn btn-sm btn-outline-success" title="Recalculate Eligibility">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                                <a th:href="@{/admin/companies/{id}/edit(id=${c.companyId})}" class="btn btn-sm btn-outline-primary" title="Edit Criteria">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Company"
+                                        th:attr="data-confirm-action=@{/admin/companies/{id}/delete(id=${c.companyId})},
+                                                 data-confirm-title='Delete Company',
+                                                 data-confirm-message='Delete ' + ${c.companyName} + ' and all associated eligibility results?',
+                                                 data-confirm-btn='Delete'">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3 text-center">
+                            <div class="col-3">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size: 0.7rem;">Min 10th</div>
+                                    <div class="fw-bold small" th:text="${c.minTenth} + '%'">60%</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size: 0.7rem;">Min 12th</div>
+                                    <div class="fw-bold small" th:text="${c.minTwelfth} + '%'">60%</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size: 0.7rem;">Min CGPA</div>
+                                    <div class="fw-bold small" th:text="${c.minCgpa}">6.0</div>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="p-2 rounded bg-light border">
+                                    <div class="text-muted" style="font-size: 0.7rem;">Max Bklg</div>
+                                    <div class="fw-bold small" th:text="${c.maxActiveBacklogs}">0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small text-muted mb-1">Eligible Departments:</div>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge-dept" th:each="code : ${c.eligibleDepartmentCodes}" th:text="${code}">CSE</span>
+                                <span class="badge bg-warning-subtle text-warning-emphasis" th:if="${#sets.isEmpty(c.eligibleDepartmentCodes)}">None selected</span>
+                            </div>
+                        </div>
+
+                        <div th:if="${c.criteriaNotes}" class="small text-muted fst-italic mb-3" th:text="${c.criteriaNotes}">Notes</div>
+
+                        <div class="mt-auto pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex gap-2">
+                                <span class="badge-eligible"><span th:text="${c.eligibleCount}">0</span> Eligible</span>
+                                <span class="badge-not-eligible"><span th:text="${c.notEligibleCount}">0</span> Not Eligible</span>
+                            </div>
+                            <a th:href="@{/admin/eligibility/by-company(companyId=${c.companyId})}" class="small fw-semibold text-decoration-none">
+                                View Results <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

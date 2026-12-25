@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit Academic Profile')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Edit Academic Profile')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="panel-card p-4" style="max-width: 820px;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="h4 fw-bold mb-0">Edit Academic Profile</h2>
+                        <p class="text-muted small mb-0">
+                            Update your academic details. Eligibility against all companies will be
+                            automatically recalculated when you save.
+                        </p>
+                    </div>
+                    <a th:href="@{/student/dashboard}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                <form th:action="@{/student/profile}" th:object="${student}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Full Name *</label>
+                            <input type="text" class="form-control" th:field="*{studentName}"
+                                   th:classappend="${#fields.hasErrors('studentName')} ? 'is-invalid'"
+                                   placeholder="Your full name">
+                            <div class="invalid-feedback" th:errors="*{studentName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Register Number *</label>
+                            <input type="text" class="form-control" th:field="*{registerNumber}"
+                                   th:classappend="${#fields.hasErrors('registerNumber')} ? 'is-invalid'"
+                                   placeholder="e.g. COL20270001" readonly>
+                            <div class="invalid-feedback" th:errors="*{registerNumber}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email Address</label>
+                            <input type="email" class="form-control" th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="student@example.edu">
+                            <div class="invalid-feedback" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Department *</label>
+                            <select class="form-select" th:field="*{departmentId}"
+                                    th:classappend="${#fields.hasErrors('departmentId')} ? 'is-invalid'">
+                                <option value="">Select department...</option>
+                                <option th:each="d : ${departments}" th:value="${d.departmentId}"
+                                        th:text="${d.departmentCode + ' - ' + d.departmentName}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{departmentId}"></div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Batch Year *</label>
+                            <input type="number" class="form-control" th:field="*{batchYear}"
+                                   th:classappend="${#fields.hasErrors('batchYear')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{batchYear}"></div>
+                        </div>
+
+                        <div class="col-12"><hr class="my-1"><h3 class="h6 fw-bold text-primary mb-0">Academic Details</h3></div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">10th Percentage *</label>
+                            <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{tenthPercentage}"
+                                   th:classappend="${#fields.hasErrors('tenthPercentage')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{tenthPercentage}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">12th Percentage *</label>
+                            <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{twelfthPercentage}"
+                                   th:classappend="${#fields.hasErrors('twelfthPercentage')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{twelfthPercentage}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">CGPA (0-10) *</label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-control" th:field="*{cgpa}"
+                                   th:classappend="${#fields.hasErrors('cgpa')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{cgpa}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Active Backlogs *</label>
+                            <input type="number" min="0" max="50" class="form-control" th:field="*{activeBacklogs}"
+                                   th:classappend="${#fields.hasErrors('activeBacklogs')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{activeBacklogs}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Changes
+                        </button>
+                        <a th:href="@{/student/dashboard}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

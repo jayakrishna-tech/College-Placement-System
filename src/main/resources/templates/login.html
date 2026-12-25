@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body class="login-page">
+<div class="login-card row g-0">
+    <div class="col-lg-6 login-hero d-flex flex-column justify-content-between">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <span class="brand-icon" style="background: rgba(255,255,255,0.2);">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                <span class="fw-bold fs-5">PlacementPro</span>
+            </div>
+            <h1 class="display-6 fw-bold mb-3">College Placement Eligibility Management System</h1>
+            <p class="text-white-50 mb-4">
+                Automatically evaluate student eligibility across recruiters using configurable academic cutoffs,
+                department restrictions, and real-time analytics.
+            </p>
+        </div>
+
+        <div class="row g-3 small">
+            <div class="col-6">
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.1);">
+                    <div class="fw-bold fs-5">Dynamic Rules</div>
+                    <div class="text-white-50">Zero hardcoded criteria</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.1);">
+                    <div class="fw-bold fs-5">Excel &amp; PDF</div>
+                    <div class="text-white-50">Instant placement reports</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 p-4 p-md-5 d-flex flex-column justify-content-center">
+        <div class="mb-4">
+            <h2 class="h4 fw-bold mb-1">Welcome Back</h2>
+            <p class="text-muted small mb-0">Sign in with your Admin username or Student register number.</p>
+        </div>
+
+        <div th:if="${loginError}" class="alert alert-danger d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <span th:text="${loginError}">Invalid credentials</span>
+        </div>
+
+        <div th:if="${logoutMessage}" class="alert alert-success d-flex align-items-center gap-2 py-2 small" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <span th:text="${logoutMessage}">Logged out</span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="mb-3">
+                <label for="username" class="form-label small fw-semibold">Username / Register Number</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                    <input type="text" class="form-control" id="username" name="username"
+                           placeholder="e.g. admin or COL20270001" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="password" class="form-label small fw-semibold">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top small text-muted">
+            <div class="fw-semibold text-dark mb-1">Portal Access Guide</div>
+            <div><span class="badge bg-primary-subtle text-primary me-1">Admin</span> Manage students, companies, criteria &amp; reports</div>
+            <div class="mt-1"><span class="badge bg-info-subtle text-info-emphasis me-1">Student</span> Use your register number (e.g. <code>COL20270001</code>) to check your placement status</div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

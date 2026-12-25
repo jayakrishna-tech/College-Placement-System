@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports & Exports')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Reports & Downloads')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6 col-xl-3">
+                    <div class="panel-card p-4 h-100 d-flex flex-column">
+                        <div class="stat-icon bg-success-subtle text-success mb-3"><i class="bi bi-file-earmark-excel-fill"></i></div>
+                        <h3 class="h6 fw-bold">Eligible Students (Excel)</h3>
+                        <p class="small text-muted flex-grow-1">Export all eligible student-company records with academic details.</p>
+                        <a th:href="@{/reports/excel/eligible}" class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-download me-1"></i> Download .xlsx
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="panel-card p-4 h-100 d-flex flex-column">
+                        <div class="stat-icon bg-danger-subtle text-danger mb-3"><i class="bi bi-file-earmark-excel-fill"></i></div>
+                        <h3 class="h6 fw-bold">Not Eligible Students (Excel)</h3>
+                        <p class="small text-muted flex-grow-1">Export rejected records with exact criterion failure reasons.</p>
+                        <a th:href="@{/reports/excel/not-eligible}" class="btn btn-danger btn-sm w-100">
+                            <i class="bi bi-download me-1"></i> Download .xlsx
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="panel-card p-4 h-100 d-flex flex-column">
+                        <div class="stat-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-briefcase-fill"></i></div>
+                        <h3 class="h6 fw-bold">Company-wise Summary</h3>
+                        <p class="small text-muted flex-grow-1">Download recruiter-wise counts and eligibility percentages.</p>
+                        <a th:href="@{/reports/excel/company}" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-download me-1"></i> Download .xlsx
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-6 col-xl-3">
+                    <div class="panel-card p-4 h-100 d-flex flex-column">
+                        <div class="stat-icon bg-info-subtle text-info-emphasis mb-3"><i class="bi bi-diagram-3-fill"></i></div>
+                        <h3 class="h6 fw-bold">Department-wise Summary</h3>
+                        <p class="small text-muted flex-grow-1">Download department breakdown of eligible and ineligible students.</p>
+                        <a th:href="@{/reports/excel/department}" class="btn btn-info text-white btn-sm w-100">
+                            <i class="bi bi-download me-1"></i> Download .xlsx
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Filtered PDF & Excel Generator -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="panel-card p-4 h-100">
+                        <h3 class="h5 fw-bold mb-1"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>Generate Custom PDF Placement Report</h3>
+                        <p class="text-muted small mb-3">Filter records before generating a formatted landscape PDF report.</p>
+                        <form th:action="@{/reports/pdf/placement}" method="get" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Company</label>
+                                <select name="companyId" class="form-select form-select-sm">
+                                    <option value="">All Companies</option>
+                                    <option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Department</label>
+                                <select name="departmentId" class="form-select form-select-sm">
+                                    <option value="">All Departments</option>
+                                    <option th:each="d : ${departments}" th:value="${d.departmentId}" th:text="${d.departmentCode}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Eligibility Status</label>
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="">All Results</option>
+                                    <option value="ELIGIBLE">Eligible Only</option>
+                                    <option value="NOT_ELIGIBLE">Not Eligible Only</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Batch Year</label>
+                                <select name="batchYear" class="form-select form-select-sm">
+                                    <option value="">All Batches</option>
+                                    <option th:each="yr : ${batchYears}" th:value="${yr}" th:text="${yr}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="bi bi-file-earmark-pdf me-1"></i> Generate &amp; Download PDF Report
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="panel-card p-4 h-100">
+                        <h3 class="h5 fw-bold mb-1"><i class="bi bi-funnel-fill text-primary me-2"></i>Filtered Company &amp; Department Excel</h3>
+                        <p class="text-muted small mb-3">Download detailed student-level spreadsheets for a specific company or department.</p>
+                        <form th:action="@{/reports/excel/company}" method="get" class="mb-3">
+                            <label class="form-label small fw-semibold">Detailed Company Report (.xlsx)</label>
+                            <div class="input-group input-group-sm">
+                                <select name="companyId" class="form-select" required>
+                                    <option value="">Select company...</option>
+                                    <option th:each="c : ${companies}" th:value="${c.companyId}" th:text="${c.companyName + ' - ' + c.jobRole}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1"></i> Download</button>
+                            </div>
+                        </form>
+
+                        <form th:action="@{/reports/excel/department}" method="get">
+                            <label class="form-label small fw-semibold">Detailed Department Report (.xlsx)</label>
+                            <div class="input-group input-group-sm">
+                                <select name="departmentId" class="form-select" required>
+                                    <option value="">Select department...</option>
+                                    <option th:each="d : ${departments}" th:value="${d.departmentId}" th:text="${d.departmentCode + ' - ' + d.departmentName}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-download me-1"></i> Download</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

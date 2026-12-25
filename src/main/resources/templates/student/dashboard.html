@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Portal')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Placement Dashboard')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Academic Profile Banner -->
+            <div class="panel-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <span class="badge-dept mb-2 d-inline-block" th:text="${student.departmentCode + ' - ' + student.departmentName}">CSE</span>
+                        <h2 class="h4 fw-bold mb-1" th:text="${student.studentName}">Student Name</h2>
+                        <div class="text-muted small">
+                            Register Number: <strong th:text="${student.registerNumber}">COL20270001</strong>
+                            &nbsp;|&nbsp; Batch: <strong th:text="${student.batchYear}">2027</strong>
+                            &nbsp;|&nbsp; Email: <span th:text="${student.email ?: 'N/A'}">email</span>
+                        </div>
+                    </div>
+                    <div>
+                        <span th:if="${eligibleCount > 0}" class="badge-eligible fs-6 px-3 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> <span th:text="${placementStatus}">Eligible</span>
+                        </span>
+                        <span th:unless="${eligibleCount > 0}" class="badge-not-eligible fs-6 px-3 py-2">
+                            <i class="bi bi-x-circle-fill me-1"></i> <span th:text="${placementStatus}">Not Eligible</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">10th Percentage</div>
+                            <div class="h4 fw-bold text-primary mb-0" th:text="${student.tenthPercentage} + '%'">85%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">12th Percentage</div>
+                            <div class="h4 fw-bold text-primary mb-0" th:text="${student.twelfthPercentage} + '%'">82%</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">CGPA</div>
+                            <div class="h4 fw-bold text-primary mb-0" th:text="${student.cgpa}">8.50</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 rounded-3 bg-light border">
+                            <div class="stat-label">Active Backlogs</div>
+                            <div class="h4 fw-bold mb-0"
+                                 th:classappend="${student.activeBacklogs == 0} ? 'text-success' : 'text-danger'"
+                                 th:text="${student.activeBacklogs}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Counters -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <a th:href="@{/student/dashboard}" class="text-decoration-none">
+                        <div class="stat-card" th:classappend="${filter == 'all'} ? 'border-primary border-2'">
+                            <div class="stat-label">Total Companies Evaluated</div>
+                            <div class="stat-value" th:text="${totalCompanies}">0</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a th:href="@{/student/dashboard(filter='eligible')}" class="text-decoration-none">
+                        <div class="stat-card" th:classappend="${filter == 'eligible'} ? 'border-success border-2'">
+                            <div class="stat-label">Eligible Companies</div>
+                            <div class="stat-value text-success" th:text="${eligibleCount}">0</div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a th:href="@{/student/dashboard(filter='not-eligible')}" class="text-decoration-none">
+                        <div class="stat-card" th:classappend="${filter == 'not-eligible'} ? 'border-danger border-2'">
+                            <div class="stat-label">Not Eligible Companies</div>
+                            <div class="stat-value text-danger" th:text="${notEligibleCount}">0</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Company Eligibility Table -->
+            <div class="panel-card overflow-hidden">
+                <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h3 class="h6 fw-bold mb-0">Company-wise Eligibility Breakdown</h3>
+                    <div class="btn-group btn-group-sm">
+                        <a th:href="@{/student/dashboard}" class="btn" th:classappend="${filter == 'all'} ? 'btn-primary' : 'btn-outline-secondary'">All</a>
+                        <a th:href="@{/student/dashboard(filter='eligible')}" class="btn" th:classappend="${filter == 'eligible'} ? 'btn-success' : 'btn-outline-secondary'">Eligible</a>
+                        <a th:href="@{/student/dashboard(filter='not-eligible')}" class="btn" th:classappend="${filter == 'not-eligible'} ? 'btn-danger' : 'btn-outline-secondary'">Not Eligible</a>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Job Role</th>
+                            <th>Required Criteria (10th / 12th / CGPA / Bklg)</th>
+                            <th>Status</th>
+                            <th>Reason / Notes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${results}">
+                            <td class="fw-semibold" th:text="${r.companyName}">TCS</td>
+                            <td th:text="${r.jobRole}">GET</td>
+                            <td class="small text-muted"
+                                th:text="${r.minTenth} + '% / ' + ${r.minTwelfth} + '% / ' + ${r.minCgpa} + ' / max ' + ${r.maxActiveBacklogs}">60 / 60 / 6.0 / 0</td>
+                            <td>
+                                <span th:if="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-eligible">ELIGIBLE</span>
+                                <span th:unless="${r.eligibilityStatus.name() == 'ELIGIBLE'}" class="badge-not-eligible">NOT ELIGIBLE</span>
+                            </td>
+                            <td class="small" th:classappend="${r.eligibilityStatus.name() == 'NOT_ELIGIBLE'} ? 'text-danger' : 'text-success'"
+                                th:text="${r.eligibilityStatus.name() == 'ELIGIBLE'} ? 'You meet all requirements for this company.' : ${r.rejectionReason}">-</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(results)}">
+                            <td colspan="5" class="text-center text-muted py-5">No companies found for the selected filter.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

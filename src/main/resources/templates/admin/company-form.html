@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Company' : 'Add Company')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/layout :: sidebar(${activePage})}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit Company Placement Criteria' : 'Add New Company')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="panel-card p-4" style="max-width: 820px;">
+                <form th:action="${isEdit} ? @{/admin/companies/{id}(id=${company.companyId})} : @{/admin/companies}"
+                      th:object="${company}" method="post"
+                      data-loading="Saving company criteria and recalculating student eligibility...">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Company Name *</label>
+                            <input type="text" class="form-control" th:field="*{companyName}"
+                                   th:classappend="${#fields.hasErrors('companyName')} ? 'is-invalid'"
+                                   placeholder="e.g. Cognizant">
+                            <div class="invalid-feedback" th:errors="*{companyName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Job Role *</label>
+                            <input type="text" class="form-control" th:field="*{jobRole}"
+                                   th:classappend="${#fields.hasErrors('jobRole')} ? 'is-invalid'"
+                                   placeholder="e.g. Programmer Analyst Trainee">
+                            <div class="invalid-feedback" th:errors="*{jobRole}"></div>
+                        </div>
+
+                        <div class="col-12"><hr class="my-1"><h3 class="h6 fw-bold text-primary mb-0">Configurable Eligibility Criteria</h3></div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Min 10th % *</label>
+                            <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{minTenth}"
+                                   th:classappend="${#fields.hasErrors('minTenth')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{minTenth}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Min 12th % *</label>
+                            <input type="number" step="0.01" min="0" max="100" class="form-control" th:field="*{minTwelfth}"
+                                   th:classappend="${#fields.hasErrors('minTwelfth')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{minTwelfth}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Min CGPA *</label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-control" th:field="*{minCgpa}"
+                                   th:classappend="${#fields.hasErrors('minCgpa')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{minCgpa}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Max Active Backlogs *</label>
+                            <input type="number" min="0" max="50" class="form-control" th:field="*{maxActiveBacklogs}"
+                                   th:classappend="${#fields.hasErrors('maxActiveBacklogs')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{maxActiveBacklogs}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label small fw-semibold mb-0">Eligible Departments *</label>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" id="selectAllDeptsBtn" class="btn btn-outline-primary">Select All</button>
+                                    <button type="button" id="clearAllDeptsBtn" class="btn btn-outline-secondary">Clear</button>
+                                </div>
+                            </div>
+                            <div class="row g-2 p-3 rounded border bg-light">
+                                <div class="col-md-6" th:each="d : ${departments}">
+                                    <div class="form-check">
+                                        <input class="form-check-input dept-checkbox" type="checkbox"
+                                               th:field="*{eligibleDepartmentIds}"
+                                               th:value="${d.departmentId}"
+                                               th:id="'dept-' + ${d.departmentId}">
+                                        <label class="form-check-label small" th:for="'dept-' + ${d.departmentId}"
+                                               th:text="${d.departmentCode + ' - ' + d.departmentName}">CSE</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('eligibleDepartmentIds')}"
+                                 th:errors="*{eligibleDepartmentIds}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Criteria Notes</label>
+                            <textarea class="form-control" rows="2" th:field="*{criteriaNotes}"
+                                      placeholder="Optional notes regarding the recruitment criteria..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info small mt-4 mb-3">
+                        <i class="bi bi-lightning-charge me-1"></i>
+                        Saving will automatically evaluate/update eligibility results for all students without creating duplicates.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> <span th:text="${isEdit} ? 'Save & Recalculate' : 'Create & Evaluate'">Save</span>
+                        </button>
+                        <a th:href="@{/admin/companies}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: modals}"></div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
